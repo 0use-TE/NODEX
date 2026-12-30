@@ -19,7 +19,7 @@
 | [左侧](preview/SD.png) | 散热孔与自弹式 TF（microSD）卡槽。通过 ESP32-S3 分时提供电脑读卡和本地存储 |
 | [右侧](preview/Debug.png) | 26 针分组排母，提供 UART、I²C、SPI、GPIO、PWM、四路 ADC 和调试电源 |
 | 顶盖 | 上方居中 MSP2834 2.8 寸电容触摸屏，右下角按压式 EC11 旋钮 |
-| [主板正面](preview/PCB.png) / [背面](preview/PCB-back.png) | 98 × 90 × 1.6 mm，单板双面装配。USB2517、ESP32-S3-WROOM-1-N8R8、LAN9500A、INA226（整机输入功耗）、ADS1115、TCA9555 |
+| [主板正面](preview/PCB.png) / [背面](preview/PCB-back.png) | 98 × 90 × 1.6 mm，单板双面装配。USB2517、[ESP32-S3-WROOM-1-N16R8](https://item.taobao.com/item.htm?id=1077493724379&skuId=6292131611153)、LAN9500A、INA226（整机输入功耗）、ADS1115、TCA9555 |
 | 环境监测 | 已购 AHT20 + BMP280 组合模块，主板预留 J_ENV。板内 I²C，装配前确认工作电压与实际线序 |
 
 ## 如何使用硬件资料

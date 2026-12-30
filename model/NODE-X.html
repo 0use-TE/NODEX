@@ -20,8 +20,8 @@ h2{font-size:18px;margin:0}h3{font-size:14px;margin:0}.line{margin:24px 0 12px}.
 <footer><div class="swatches"><button class="dot sel" style="background:#eae5d8" aria-label="暖白"></button><button class="dot" style="background:#414953" aria-label="石墨"></button><button class="dot" style="background:#94aaa1" aria-label="鼠尾草绿"></button></div><nav id="views"><button class="on">透视</button><button>正面</button><button>顶部</button><button>背面</button><button>底部</button><button>右侧</button><button>左侧</button></nav></footer></div>
 <div class="line" id="modules"><h2>硬件模块</h2><a href="../hardware/BOM.csv" download>元件清单 ↓</a></div><div id="parts"></div>
 </main>
-<main id="pins" hidden><div class="line"><h2>ESP32-S3-WROOM-1-N8R8</h2><span class="muted">顶视图 · GPIO 初排</span></div>
-<div class="chips"></div><div id="pinpanel"><div class="drawing"><div id="layout"><div id="left"></div><div id="chip"><div id="antenna">天线净空</div><div id="can"><strong>ESP32-S3</strong><div>WROOM-1 · N8R8</div></div></div><div id="right"></div></div><div id="bottom"></div></div></div>
+<main id="pins" hidden><div class="line"><h2>ESP32-S3-WROOM-1-N16R8</h2><span class="muted">顶视图 · GPIO 初排</span></div>
+<div class="chips"></div><div id="pinpanel"><div class="drawing"><div id="layout"><div id="left"></div><div id="chip"><div id="antenna">天线净空</div><div id="can"><strong>ESP32-S3</strong><div>WROOM-1 · N16R8</div></div></div><div id="right"></div></div><div id="bottom"></div></div></div>
 <div id="detail" aria-live="polite"></div><div class="notes">灰色数字为焊盘号。GPIO35–37 由 PSRAM 占用，GPIO39–42 与外部 JTAG 复用。触摸使用独立软件 I²C，J_ENV 使用板内 I²C。</div>
 <div class="line"><h2>TCA9555 · 扩展 IO</h2><a href="../hardware/PCB.md">设计说明 ↗</a></div><div id="expander"></div></main>
 
@@ -165,11 +165,11 @@ function ic(i,x,z,w,d,n,txt,desc){let g=group(board,x,-8,z);items.push([g,desc])
 for(let j=0;j<4;j++){let q=group(g);q.rotation.y=j*pi/2;let size=j%2?d:w;for(let a=0;a<n;a++)box(q,tin,(a-(n-1)/2)*(size-.6)/n,.26,(j%2?w:d)/2,.23,.37,w>9?1.9:.75)}
 cyl(g,silk,-w/2+.55,1.29,-d/2+.55,.18,.05);label(g,i,0,1.31,0,w*.87,Math.min(2.9,d*.53),white,true);print(txt,x,z-d/2-2.95,Math.max(11,txt.length*1.53),2.6)}
 ic('U1',-4,2,9,9,16,'USB2517','U1 · 七口 USB 2.0 HUB，4A + 1C、ESP32-S3 和 LAN9500A 各自占用独立端口')
-let mod=group(board,-36,-8,-17);items.push([mod,'U2 · ESP32-S3-WROOM-1-N8R8，2.4 GHz Wi-Fi + BLE，左端天线净空待校核']);
+let mod=group(board,-36,-8,-17);items.push([mod,'U2 · ESP32-S3-WROOM-1-N16R8，2.4 GHz Wi-Fi + BLE，左端天线净空待校核']);
 flat(mod,ink,0,.55,0,25.5,18,1.1,.45);flat(mod,metal,3,2,0,17.5,15.9,2.4,.65);
 for(let j=-7;j<=7;j++)for(let s of [-1,1])box(mod,gold,3+j*1.2,.52,s*9,.65,.75,1.1);
 for(let i=0;i<6;i++){box(mod,gold,-9,1.2,-6+2*i,4.6,.13,.45);box(mod,gold,-9+(i%2?-2.1:2.1),1.2,-5+2*i,.42,.13,2)}
-label(mod,'ESP32-S3',3,3.24,-1.5,15,3.2,mark,true);label(mod,'N8R8',3,3.24,2,10,2.4,mark,true);print('U2   /   Wi-Fi + BLE',-33,-30,26);
+label(mod,'ESP32-S3',3,3.24,-1.5,15,3.2,mark,true);label(mod,'N16R8',3,3.24,2,10,2.4,mark,true);print('U2   /   Wi-Fi + BLE',-33,-30,26);
 ic('U3',25,-23,5,5,6,'3V3 BUCK','U3 · 3.3 V 降压电源，芯片型号待定')
 let monitor=group(board,16,-8,-23)
 items.push([monitor,'U4 · INA226 整机输入功率监测'])
@@ -257,7 +257,7 @@ document.querySelectorAll('#mode button').forEach((e,i)=>e.onclick=()=>{opened=!
 
 update()
 const parts=[
-['主控','ESP32-S3-WROOM-1-N8R8',1],['七口 USB 2.0','USB2517',0],['百兆网卡','LAN9500A',6],['网络接口','J0011D21BNL',-3],
+['主控','ESP32-S3-WROOM-1-N16R8',1],['七口 USB 2.0','USB2517',0],['百兆网卡','LAN9500A',6],['网络接口','J0011D21BNL',-3],
 ['整机功耗','INA226',3],['端口限流','TPS2553 × 5',10],['前置 USB-C','TUSB320',5],['3.3 V 降压','型号待定',2],
 ['四路 ADC','ADS1115',7],['扩展 IO','TCA9555',8],['温湿度与气压','AHT20 + BMP280',9],['TF · microSD','SDMMC · 1-bit',-6],
 ['2.8″ 触摸屏','MSP2834 · 320 × 240',-2],['按压旋钮','EC11 · 音量 / 静音',-2],['调试接口','26P · 2.54 mm',-5],['USB-C 供电','5 V / 3 A',-3]]
