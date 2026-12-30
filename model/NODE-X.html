@@ -86,21 +86,28 @@ label(front,'C1',29,-1.15,.58,6,3.55,frontType);
 for(let i=-1;i<=1;i++)box(front,warm,29+i*1.7,4.45,.54,.86,2.9,.14).rotation.z=-.32;
 let rear=group(body,0,0,-48);rear.rotation.y=pi;
 box(rear,ink,0,0,.05,83,20,.6,4);
-label(rear,'Host',25,2,.46,19,3);label(rear,'PD  IN',-25,2,.46,15,3,solid(0xff9961));box(rear,orange,-25,-5.6,.48,12,6,.22,2.8);label(rear,'LAN',0,8,.49,8,2.5);
+label(rear,'Host',25,2,.46,19,3);label(rear,'5V IN',-25,2,.46,15,3,solid(0xff9961));box(rear,orange,-25,-5.6,.48,12,6,.22,2.8);label(rear,'LAN',0,8,.49,8,2.5);
 for(let sign of [-1]){let side=group(body,sign*53,2,-18);side.rotation.y=sign*pi/2;for(let i=-5;i<=5;i++)box(side,ink,i*3,0,0,1.28,11,.19,.63)}
 label(body,'ESP32-S3     /     Wi-Fi   +   BLE',19,16.08,-36,35,3,mark,true);
 
 label(body,'N O D E   X',-30,16.08,-36,26,4.2,mark,true);
 
-let page=5, muted=false,glass=group(body,-14.5,16,-3);
+let page=0, muted=false,glass=group(body,-14.5,16,-3);
 flat(glass,blk,0,.5,0,63.4,49,1.65,3.5,.58);flat(glass,mat(0x20242b),0,1.32,0,62,47.6,.26,3);
 let display=decal(glass,null,0,1.52,0,56.9,42.7,true);display.material.transparent=false;
 function screen(){let t=tex(960,720,c=>{
 let H=c.canvas.height;c.fillStyle='#0d161d';c.fillRect(0,0,960,H)
 function text(s,x,y,n,col='#f1f7f8'){c.fillStyle=col;c.font='bold '+n+'px Arial';c.fillText(s,x,y)}
-text(['USB   /   POWER','UART   /   MONITOR','I2C   /   SCAN','ADC   /   INPUT','SD   /   STORAGE','ROOM    /    DEMO'][page],35,71,47,'#79e7cc');text(muted?'MUTE':'VOL   65',715,71,47,'#ff8544');
-if(!page){text('3.16',28,256,185);text('W',420,256,66,'#7ce8d2');text('5.02 V',685,170,54);text('0.63 A',685,250,54);
-for(let j=0;j<6;j++){let x=40+(j%2)*460,y=(373)+Math.floor(j/2)*(117),v=[210,150,120,60,90,0][j];text(['A1','A2','A3','A4','C1','LAN'][j],x,y,49,'#9dabb7');text(j===5?'100 M':v+' mA',x+165,y,49);c.fillStyle='#304454';c.fillRect(x,y+16,383,12);c.fillStyle=j>3?'#ff8544':'#71e6c8';c.fillRect(x,y+16,j===5?383:v*1.55,12)}}
+text(['INPUT   /   POWER','UART   /   MONITOR','I2C   /   SCAN','ADC   /   INPUT','SD   /   STORAGE','ROOM    /    DEMO'][page],35,71,47,'#79e7cc');text(muted?'MUTE':'VOL   65',715,71,47,'#ff8544');
+if(!page){
+const volts=5.02,amps=1.25,watts=Math.round(volts*amps*100)/100,load=watts/15
+text(watts.toFixed(2),28,265,185);text('W',435,265,66,'#7ce8d2')
+text(volts.toFixed(2)+' V',684,175,54);text(amps.toFixed(2)+' A',684,255,54)
+text('LOAD   /   15 W',40,372,46,'#9dabb7');text(Math.round(load*100)+'%',792,372,53,'#79e7cc')
+c.fillStyle='#304454';c.fillRect(40,409,880,38);c.fillStyle='#71e6c8';c.fillRect(40,409,880*load,38)
+for(const [x,k,v] of [[40,'TEMP','24.6 °C'],[330,'HUMIDITY','52.8 %'],[637,'PRESSURE','1013 hPa']]){
+text(k,x,553,40,'#9dabb7');text(v,x,642,57)}
+}
 else if(page===5){
 text('24.6',30,H*.49,H*.29);text('°C',460,H*.49,76,'#77e2c4')
 text('HUMIDITY',34,H*.68,40,'#99aeba');text('PRESSURE',484,H*.68,40,'#99aeba')
@@ -130,7 +137,7 @@ function dist(){let [a,b]=[...pointers.values()];return Math.hypot(a[0]-b[0],a[1
 el.onpointermove=e=>{let a=pointers.get(e.pointerId);if(!a)return;let d=pointers.size>1?dist():0;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(d)return scale(dist()/d);angle-=(e.clientX-a[0])*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-a[1])*.009,-1.5707,1.5707);setActive('#views',-1);render()};
 el.onpointercancel=e=>{pointers.delete(e.pointerId);start=null};
 el.onpointerup=e=>{pointers.delete(e.pointerId);if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5||pitch<0)return;
-let a=el.getBoundingClientRect(),ray=new T.Raycaster;ray.setFromCamera({x:2*(e.clientX-a.left)/a.width-1,y:1-2*(e.clientY-a.top)/a.height},camera);if(opened){let hit=ray.intersectObjects(items.map(a=>a[0]),true)[0];if(hit){let [g,s]=items.find(a=>a[0]===hit.object.parent);ring.position.set(g.position.x,-7.6,g.position.z);help.innerText=s.split('，')[0];ring.visible=true;render()}return}let i=clicks.indexOf(ray.intersectObjects(clicks)[0]?.object);if(i<0)return;if(i===0){muted=!muted;knob.rotation.y=muted?2.25:-.69}else page=i===1?0:(page+1)%6;screen();render()}
+let a=el.getBoundingClientRect(),ray=new T.Raycaster;ray.setFromCamera({x:2*(e.clientX-a.left)/a.width-1,y:1-2*(e.clientY-a.top)/a.height},camera);if(opened){let hit=ray.intersectObjects(items.map(a=>a[0]),true)[0];if(hit){let [g,s]=items.find(a=>a[0]===hit.object.parent||a[0]===hit.object.parent.parent);ring.position.set(g.position.x,-7.6,g.position.z);help.innerText=s.split('，')[0];ring.visible=true;render()}return}let i=clicks.indexOf(ray.intersectObjects(clicks)[0]?.object);if(i<0)return;if(i===0){muted=!muted;knob.rotation.y=muted?2.25:-.69}else page=i===1?0:(page+1)%6;screen();render()}
 // 主板和元件为布局占位。
 let pcb=group(),board=group(pcb),items=[],twins=group(pcb),opened=false;
 let green=mat(0x12574e),gold=mat(0xc69b46),tin=mat(0xc3c6c2),chipM=mat(0x222629),silk=solid(0xd6eee1);
@@ -147,14 +154,20 @@ for(let j=-7;j<=7;j++)for(let s of [-1,1])box(mod,gold,3+j*1.2,.52,s*9,.65,.75,1
 for(let i=0;i<6;i++){box(mod,gold,-9,1.2,-6+2*i,4.6,.13,.45);box(mod,gold,-9+(i%2?-2.1:2.1),1.2,-5+2*i,.42,.13,2)}
 label(mod,'ESP32-S3',3,3.24,-1.5,15,3.2,mark,true);label(mod,'N8R8',3,3.24,2,10,2.4,mark,true);print('U2   /   Wi-Fi + BLE',-33,-30,26);
 ic('U3',25,-23,5,5,6,'3V3 BUCK','U3 · 3.3 V 降压电源，芯片型号待定')
-ic('U4',-29,5,4,4,4,'INA3221','U4 / U5 · 两颗三通道电流监测芯片，监测五个前置端口，余一路预留')
-ic('U5',12,5,4,4,4,'INA3221','U4 / U5 · 两颗三通道电流监测芯片，监测五个前置端口，余一路预留')
+let monitor=group(board,16,-8,-23)
+items.push([monitor,'U4 · INA226 整机输入功率监测'])
+flat(monitor,chipM,0,.6,0,3,3,1.1,.15)
+for(let s of [-1,1])for(let i=-2;i<=2;i++)box(monitor,tin,i*.5,.22,s*1.85,.24,.32,1.2)
+label(monitor,'U4',0,1.17,0,2.7,1.6,white,true);print('INA226',16,-28,10)
+let shunt=group(board,16,-8,-17)
+items.push([shunt,'R1 · 10 mΩ 整机输入采样电阻（初选）'])
+box(shunt,metal,0,.45,0,3.2,.9,1.6);box(shunt,ink,0,.5,0,2,1,1.6);print('R1',20,-17,4,2)
 ic('U6',29,28,3,3,3,'TUSB320','U6 · 前置 USB-C 的 CC 检测，负责连接状态识别')
 ic('U7',0,-11,8,8,14,'LAN9500A','U7 · LAN9500A，USB 2.0 转百兆以太网，搭配卧式带变压器网口')
 flat(board,tin,8,-6.9,-12,4,3,2,.62);print('25 MHz',9,-16,8,2);
 for(let [i,x] of [-35,-23,-6,6,29].entries()){
 let g=group(board,x,-8,16);flat(g,chipM,0,.6,0,3,2,1.2,.13);for(let sign of [-1,1])for(let a of [-1,0,1])box(g,tin,a,.26,sign*1.25,.42,.38,1);print('Q'+(i+1),x,12.5,5,2.1);
-box(g,metal,0,.45,4,3.4,.9,1.8);box(g,ink,0,.5,4,2,1,1.8)}
+}
 print('TPS2553  ×  5',3,26,20);
 flat(board,ink,34,-6,-23,6.4,6.4,4,1);label(board,'4R7',34,-3.91,-23,5,2,white,true);
 for(let x of [14,19,24,29,34]){cyl(board,tin,x,-6.3,-33,1.85,3.5);cyl(board,ink,x,-4.5,-33,1.52,.14)}
@@ -216,11 +229,11 @@ document.querySelectorAll('#mode button').forEach((e,i)=>e.onclick=()=>{opened=!
 update()
 const parts=[
 ['主控','ESP32-S3-WROOM-1-N8R8',1],['七口 USB 2.0','USB2517',0],['百兆网卡','LAN9500A',6],['网络接口','J0011D21BNL',-3],
-['电流监测','INA3221 × 2',3],['端口限流','TPS2553 × 5',10],['前置 USB-C','TUSB320',5],['3.3 V 降压','型号待定',2],
+['整机功耗','INA226',3],['端口限流','TPS2553 × 5',10],['前置 USB-C','TUSB320',5],['3.3 V 降压','型号待定',2],
 ['四路 ADC','ADS1115',7],['扩展 IO','TCA9555',8],['温湿度与气压','AHT20 + BMP280',9],['全尺寸 SD','SDMMC · 1-bit',-6],
-['彩屏','2.8″ IPS · 320 × 240',-2],['面板控制','EC11 · BACK / PAGE',-2],['调试接口','26P · 2.54 mm',-5],['PD 输入','45 W 目标 · 待选',-3]]
+['彩屏','2.8″ IPS · 320 × 240',-2],['面板控制','EC11 · BACK / PAGE',-2],['调试接口','26P · 2.54 mm',-5],['USB-C 供电','5 V / 3 A',-3]]
 function button(parent,html,fn){let b=document.createElement('button');b.innerHTML=html;b.onclick=fn;$(parent).append(b);return b}
-for(let [title,model,index] of parts)button('#parts','<span>'+title+'</span><i>'+(index<0?'↗':index===9?'J_ENV':index===10?'Q1–5':index===3?'U4/5':'U'+(index+1))+'</i><strong>'+model+'</strong>',()=>{
+for(let [title,model,index] of parts)button('#parts','<span>'+title+'</span><i>'+(index<0?'↗':index===9?'J_ENV':index===10?'Q1–5':'U'+(index+1))+'</i><strong>'+model+'</strong>',()=>{
 document.querySelectorAll('#mode button')[Number(index>=0)].click()
 if(index<0)document.querySelectorAll('#views button')[-index].click()
 else{let p=index===10?{x:-6,z:16}:items[index][0].position;ring.position.set(p.x,-7.6,p.z);ring.visible=true;render()}
