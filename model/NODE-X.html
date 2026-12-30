@@ -97,7 +97,7 @@ let display=decal(glass,null,0,1.52,0,57.6,43.2,true);display.material.transpare
 function screen(){let t=tex(960,720,c=>{
 let H=c.canvas.height;c.fillStyle='#0d161d';c.fillRect(0,0,960,H)
 c.save();c.scale(1,.91);function text(s,x,y,n,col='#f1f7f8'){c.fillStyle=col;c.font='bold '+n+'px Arial';c.fillText(s,x,y)}
-text(['INPUT   /   POWER','UART   /   MONITOR','I2C   /   SCAN','ADC   /   INPUT','SD   /   STORAGE','ROOM    /    DEMO'][page],35,71,47,'#79e7cc');text(muted?'MUTE':'VOL   65',715,71,47,'#ff8544');
+text(['INPUT   /   POWER','UART   /   MONITOR','I2C   /   SCAN','ADC   /   INPUT','TF   /   STORAGE','ROOM    /    DEMO'][page],35,71,47,'#79e7cc');text(muted?'MUTE':'VOL   65',715,71,47,'#ff8544');
 if(!page){
 const volts=5.02,amps=1.25,watts=Math.round(volts*amps*100)/100,load=watts/15
 text(watts.toFixed(2),28,265,185);text('W',435,265,66,'#7ce8d2')
@@ -233,11 +233,23 @@ box(edge,tin,px,-5.6,-10.5,.57,.6,2.9);box(edge,tin,px,-8.2,-11.7,.57,5.7,.6);
 cyl(board,gold,41.3,-7.93,-px,.92,.1)}
 pos+=w+1.4}
 
-const sd=group(pcb,-53,-11.45,12);sd.rotation.y=-pi/2;sd.visible=true;
-box(sd,metal,0,0,-14.8,29,3.6,29,.65);
-box(sd,ink,0,0,.04,31,4.7,.67,1.2);box(sd,metal,0,0,.43,26.8,3,.15,.62);box(sd,voidM,0,0,.55,25.9,2.58,.26,.48);
-for(let i=-4;i<=4;i++)box(sd,gold,i*2.5,1.65,-29.8,1.2,.35,2.2)
-let stamp=label(body,'S D',-53.1,-5.6,12,10,3.8,mark);stamp.rotation.y=-pi/2;stamp.visible=true;
+// Push-push microSD socket on underside. Dimensions indicative, not a footprint.
+const tf=group(pcb,-49,-10.525,12);tf.rotation.y=-pi/2
+box(tf,ink,0,.35,-7.25,14.75,1.12,14.5,.18)
+box(tf,metal,0,-.46,-7.25,14.75,.93,14.5,.22)
+for(let side of [-1,1]){
+ box(tf,metal,side*7.18,0,-7.2,.34,1.7,14.4)
+ for(let z of [-2,-11])box(tf,tin,side*7.45,.74,z,.85,.32,1.6)
+ box(tf,ink,side*5.7,-.94,-5,.45,.05,6,.08)
+}
+box(tf,voidM,0,0,.02,11.6,1.37,.1,.2)
+for(let i=-4;i<=4;i++)box(tf,gold,i*1.1,.8,-14.84,.46,.22,1.28)
+label(board,'J_TF    /    microSD',-21,-9.64,12,21,2.6,silk).rotation.x=pi/2;
+const slot=group(body,-53,-10.525,12);slot.rotation.y=-pi/2
+box(slot,ink,0,0,.04,15.4,3.4,.34,.95)
+box(slot,metal,0,0,.23,12.8,2,.13,.45)
+box(slot,voidM,0,0,.32,12.1,1.53,.16,.36)
+label(slot,'TF',0,4.35,.12,6.4,3.2,mark)
 let help=$('section'),initial=help.innerText;
 function update(){body.visible=!opened;board.visible=opened;ring.visible=false;scene.children.find(o=>o.isMesh&&o.position.y===-17.6).visible=!opened;
 $('#info').textContent=opened?'98 × 90 × 1.6 mm':'106 × 96 × 32 mm';help.innerText='';render()}
@@ -247,20 +259,20 @@ update()
 const parts=[
 ['主控','ESP32-S3-WROOM-1-N8R8',1],['七口 USB 2.0','USB2517',0],['百兆网卡','LAN9500A',6],['网络接口','J0011D21BNL',-3],
 ['整机功耗','INA226',3],['端口限流','TPS2553 × 5',10],['前置 USB-C','TUSB320',5],['3.3 V 降压','型号待定',2],
-['四路 ADC','ADS1115',7],['扩展 IO','TCA9555',8],['温湿度与气压','AHT20 + BMP280',9],['全尺寸 SD','SDMMC · 1-bit',-6],
+['四路 ADC','ADS1115',7],['扩展 IO','TCA9555',8],['温湿度与气压','AHT20 + BMP280',9],['TF · microSD','SDMMC · 1-bit',-6],
 ['2.8″ 触摸屏','MSP2834 · 320 × 240',-2],['按压旋钮','EC11 · 音量 / 静音',-2],['调试接口','26P · 2.54 mm',-5],['USB-C 供电','5 V / 3 A',-3]]
 function button(parent,html,fn){let b=document.createElement('button');b.innerHTML=html;b.onclick=fn;$(parent).append(b);return b}
 for(let [title,model,index] of parts)button('#parts','<span>'+title+'</span><i>'+(index<0?'↗':index===9?'J_ENV':index===10?'Q1–5':'U'+(index+1))+'</i><strong>'+model+'</strong>',()=>{
-document.querySelectorAll('#mode button')[Number(index>=0)].click()
-if(index<0)document.querySelectorAll('#views button')[-index].click()
+document.querySelectorAll('#mode button')[Number(index>=0||(index===-6&&opened))].click()
+if(index<0)document.querySelectorAll('#views button')[index===-6&&opened?4:-index].click()
 else{let p=index===10?{x:-6,z:16}:items[index][0].position;ring.position.set(p.x,-7.6,p.z);ring.visible=true;render()}
 help.textContent=title.includes('触摸屏')?'点屏幕左右两侧或横滑翻页':title+' · '+model;window.scrollTo({top:0,behavior:'smooth'})
 })
-const groups=['电源','USB','SD','屏幕','旋钮','I²C','UART','SPI','GPIO','预留','PSRAM']
+const groups=['电源','USB','TF','屏幕','旋钮','I²C','UART','SPI','GPIO','预留','PSRAM']
 const tones=['#4a5960','#014aab','#08785e','#ad4309','#994285','#664abb','#04677f','#8c5a00','#295b46','#716966','#9c353c']
 const assignments=[
 ['GND','地',0],['3V3','电源',0],['EN','使能',0],
-[4,'SD CLK',2],[5,'SD CMD',2],[6,'SD D0',2],[7,'旋钮 A',4],[15,'外接 TX',6],[16,'外接 RX',6],[17,'外接 SDA',5],[18,'外接 SCL',5],[8,'板内 SDA',5],[19,'USB D−',1],[20,'USB D+',1],
+[4,'TF CLK',2],[5,'TF CMD',2],[6,'TF D0',2],[7,'旋钮 A',4],[15,'外接 TX',6],[16,'外接 RX',6],[17,'外接 SDA',5],[18,'外接 SCL',5],[8,'板内 SDA',5],[19,'USB D−',1],[20,'USB D+',1],
 [3,'启动配置',9],[46,'启动配置',9],[9,'板内 SCL',5],[10,'LCD CS',3],[11,'LCD MOSI',3],[12,'LCD SCK',3],[13,'LCD DC',3],[14,'背光 PWM',3],[21,'旋钮 B',4],[47,'外接 D1',8],[48,'外接 D2',8],[45,'启动配置',9],
 [0,'启动配置',9],[35,'PSRAM',10],[36,'PSRAM',10],[37,'PSRAM',10],[38,'外接 PWM',8],[39,'SPI SCK',7],[40,'SPI MOSI',7],[41,'SPI MISO',7],[42,'SPI CS',7],[44,'日志 RX',9],[43,'日志 TX',9],[2,'触摸 SCL',5],[1,'触摸 SDA',5],['GND','地',0],['GND','EPAD',0]]
 const padButtons=assignments.map(([gpio,desc,group],i)=>{
@@ -278,7 +290,7 @@ padButtons.forEach((el,i)=>{let ok=!index||assignments[i][2]===index-1;el.classL
 $('#detail').textContent=index?hit.join('　·　'):'41 个焊盘　/　27 路初排　/　点击引脚查看分配'
 }))
 $('.chips button').click()
-for(let [n,s] of [['P00–01','预留'],['P02','旋钮按压'],['P03','屏幕复位'],['P04–05','RTS / DTR'],['P06–07','调试电源使能'],['P10–14','USB 供电许可'],['P15','SD 卡检测（可选）'],['P16–17','触摸复位 / 中断（可选）']])$('#expander').insertAdjacentHTML('beforeend','<span><code>'+n+'</code>　'+s+'</span>')
+for(let [n,s] of [['P00–01','预留'],['P02','旋钮按压'],['P03','屏幕复位'],['P04–05','RTS / DTR'],['P06–07','调试电源使能'],['P10–14','USB 供电许可'],['P15','TF 卡检测（可选）'],['P16–17','触摸复位 / 中断（可选）']])$('#expander').insertAdjacentHTML('beforeend','<span><code>'+n+'</code>　'+s+'</span>')
 function route(){let pins=location.hash==='#gpio';$('#pins').hidden=!pins;$('#overview').hidden=pins;document.querySelectorAll('header a').forEach((a,i)=>{a.classList.toggle('now',i===Number(pins));a.setAttribute('aria-current',i===Number(pins)?'page':'false')});window.scrollTo(0,0);if(!pins)resize()}
 window.onhashchange=route;route()
 

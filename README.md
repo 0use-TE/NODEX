@@ -8,7 +8,7 @@
 
 [查看 S3 引脚图](preview/GPIO.png) · [乐鑫模组手册第 3 章](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf#page=10)
 
-在资源管理器中双击 model/NODE-X.html 即可离线查看。网页内嵌 Three.js、造型代码和许可说明。拖动旋转、滚轮缩放，点模型下方的硬件模块定位器件。顶部「S3 引脚」可按用途筛选 41 个焊盘，查看候选 GPIO 与扩展 IO。点屏幕左右两侧或横滑切换六个示例页面，按压旋钮模拟静音。显示数据为演示值。
+在资源管理器中双击 model/NODE-X.html 即可离线查看。网页内嵌 Three.js、造型代码和许可说明。拖动旋转、滚轮缩放，点模型下方的硬件模块定位器件。点击 TF 模块可在整机模式看左侧开口，在 PCB 模式看背面卡座。顶部「S3 引脚」可按用途筛选 41 个焊盘，查看候选 GPIO 与扩展 IO。点屏幕左右两侧或横滑切换六个示例页面，按压旋钮模拟静音。显示数据为演示值。
 
 ## 当前配置
 
@@ -16,7 +16,7 @@
 |---|---|
 | [前面板](preview/Front.png) | 两组双层 USB-A 和一个 USB-C，编号 A1–A4、C1 |
 | [后面板](preview/Rear.png) | Host 连接电脑，LAN 为百兆 RJ45，5V IN 为独立供电输入（5 V / 3 A） |
-| [左侧](preview/SD.png) | 散热孔与全尺寸 SD 卡槽。通过 ESP32-S3 分时提供电脑读卡和本地存储 |
+| [左侧](preview/SD.png) | 散热孔与自弹式 TF（microSD）卡槽。通过 ESP32-S3 分时提供电脑读卡和本地存储 |
 | [右侧](preview/Debug.png) | 26 针分组排母，提供 UART、I²C、SPI、GPIO、PWM、四路 ADC 和调试电源 |
 | 顶盖 | 上方居中 MSP2834 2.8 寸电容触摸屏，右下角按压式 EC11 旋钮 |
 | [主板正面](preview/PCB.png) / [背面](preview/PCB-back.png) | 98 × 90 × 1.6 mm，单板双面装配。USB2517、ESP32-S3-WROOM-1-N8R8、LAN9500A、INA226（整机输入功耗）、ADS1115、TCA9555 |
@@ -30,6 +30,6 @@
 
 ## 下一步
 
-先核实环境模块和机械封装，再确定 5 V 输入保护、3.3 V 降压和端口保护方案。验证 S3 的 USB 复合设备及 SD 卡访问切换后，进入原理图和 PCB 布局。
+先核实环境模块和机械封装，再确定 5 V 输入保护、3.3 V 降压和端口保护方案。验证 S3 的 USB 复合设备及 TF 卡访问切换后，进入原理图和 PCB 布局。
 
 
