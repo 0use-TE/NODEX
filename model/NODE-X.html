@@ -22,7 +22,7 @@ h2{font-size:18px;margin:0}h3{font-size:14px;margin:0}.line{margin:24px 0 12px}.
 </main>
 <main id="pins" hidden><div class="line"><h2>ESP32-S3-WROOM-1-N8R8</h2><span class="muted">顶视图 · GPIO 初排</span></div>
 <div class="chips"></div><div id="pinpanel"><div class="drawing"><div id="layout"><div id="left"></div><div id="chip"><div id="antenna">天线净空</div><div id="can"><strong>ESP32-S3</strong><div>WROOM-1 · N8R8</div></div></div><div id="right"></div></div><div id="bottom"></div></div></div>
-<div id="detail" aria-live="polite"></div><div class="notes">灰色数字为焊盘号。GPIO35–37 由 PSRAM 占用，GPIO39–42 与外部 JTAG 复用。J_ENV 默认拟接内部 I²C，UART 备选。</div>
+<div id="detail" aria-live="polite"></div><div class="notes">灰色数字为焊盘号。GPIO35–37 由 PSRAM 占用，GPIO39–42 与外部 JTAG 复用。触摸使用独立软件 I²C，J_ENV 使用板内 I²C。</div>
 <div class="line"><h2>TCA9555 · 扩展 IO</h2><a href="../hardware/PCB.md">设计说明 ↗</a></div><div id="expander"></div></main>
 
 <script>/*The MIT License
@@ -77,7 +77,7 @@ function label(p,str,x,y,z,w,h,m=white,top=false){let t=tex(Math.round(w*22),Mat
 const body=group();flat(body,ink,0,-14,0,103,93,4,8,1);flat(body,blk,0,-11.9,0,104,94,1,8);flat(body,shell,0,2.3,0,106,96,27.4,9,1.6);
 for(let x of [-40,40])for(let z of [-34,34]){cyl(body,blk,x,-16.65,z,4.6,1.5);cyl(body,metal,x,-17.42,z,1.6,.12);box(body,blk,x,-17.49,z,2,.1,.36)}
 let front=group(body,0,1.8,48);box(front,blk,0,0,0,87,22,.48,4);box(front,ink,0,0,.28,86,21.1,.26,3.7);
-let clicks=[];
+
 function usb(p,x,y){box(p,voidM,x,y,.5,15.9,7.35,.3,1);box(p,metal,x,y,.82,14.8,6.64,.67,.7);box(p,voidM,x,y,1.16,13.6,5.56,.1,.42);box(p,mat(0x555b5f),x,y+1.1,1.27,11.7,1.85,.26,.24);for(let i of [-4,-1.2,1.2,4])box(p,mat(0xe3b770),x+i,y+.4,1.43,.87,.27,.07);for(let a of [-4,4])box(p,metal,x+a,y-2.45,1.26,1.8,.48,.12)}
 const frontType=solid(0xe4e4dc),warm=solid(0xff864c);
 for(let j=0;j<4;j++)label(front,'A'+(j+1),j<2?-17.2:11.8,j%2?-5.2:3.9,.58,6,3.55,frontType);
@@ -88,16 +88,15 @@ let rear=group(body,0,0,-48);rear.rotation.y=pi;
 box(rear,ink,0,0,.05,83,20,.6,4);
 label(rear,'Host',25,2,.46,19,3);label(rear,'5V IN',-25,2,.46,15,3,solid(0xff9961));box(rear,orange,-25,-5.6,.48,12,6,.22,2.8);label(rear,'LAN',0,8,.49,8,2.5);
 for(let sign of [-1]){let side=group(body,sign*53,2,-18);side.rotation.y=sign*pi/2;for(let i=-5;i<=5;i++)box(side,ink,i*3,0,0,1.28,11,.19,.63)}
-label(body,'ESP32-S3     /     Wi-Fi   +   BLE',19,16.08,-36,35,3,mark,true);
+label(body,'N O D E   X',-22,16.08,25,33,6,mark,true)
+label(body,'ESP32-S3    /    Wi-Fi  +  BLE',-22,16.08,33,33,2.6,mark,true)
 
-label(body,'N O D E   X',-30,16.08,-36,26,4.2,mark,true);
-
-let page=0, muted=false,glass=group(body,-14.5,16,-3);
-flat(glass,blk,0,.5,0,63.4,49,1.65,3.5,.58);flat(glass,mat(0x20242b),0,1.32,0,62,47.6,.26,3);
-let display=decal(glass,null,0,1.52,0,56.9,42.7,true);display.material.transparent=false;
+let page=0, muted=false,glass=group(body,0,16,-14);
+flat(glass,blk,0,.5,0,70.4,51.2,1.65,3,.5);flat(glass,mat(0x20242b),0,1.32,0,69.2,50,.26,2.6);
+let display=decal(glass,null,0,1.52,0,57.6,43.2,true);display.material.transparent=false;
 function screen(){let t=tex(960,720,c=>{
 let H=c.canvas.height;c.fillStyle='#0d161d';c.fillRect(0,0,960,H)
-function text(s,x,y,n,col='#f1f7f8'){c.fillStyle=col;c.font='bold '+n+'px Arial';c.fillText(s,x,y)}
+c.save();c.scale(1,.91);function text(s,x,y,n,col='#f1f7f8'){c.fillStyle=col;c.font='bold '+n+'px Arial';c.fillText(s,x,y)}
 text(['INPUT   /   POWER','UART   /   MONITOR','I2C   /   SCAN','ADC   /   INPUT','SD   /   STORAGE','ROOM    /    DEMO'][page],35,71,47,'#79e7cc');text(muted?'MUTE':'VOL   65',715,71,47,'#ff8544');
 if(!page){
 const volts=5.02,amps=1.25,watts=Math.round(volts*amps*100)/100,load=watts/15
@@ -113,16 +112,18 @@ text('24.6',30,H*.49,H*.29);text('°C',460,H*.49,76,'#77e2c4')
 text('HUMIDITY',34,H*.68,40,'#99aeba');text('PRESSURE',484,H*.68,40,'#99aeba')
 text('52.8 %',30,H*.88,87);text('1013 hPa',480,H*.88,82)
 }else{let lines=page===3?['ADS1115   /   DEMO','IN0     1.240 V','IN1     2.100 V','IN2     0.875 V','IN3     1.653 V']:page===4?['SDMMC    /    DEMO','Card         32 GB','Mode         LOCAL','USB MSC      OFF','File     LOG_01.CSV']:page===1?['115200    8N1     /     RX','00:01   System ready','00:02   Temp   26.5 C','00:03   VCC    3.31 V','00:04   Status OK']:['100 kHz       SDA  /  SCL','0x23     ACK','0x3C     ACK','0x68     ACK','3 devices found'];lines.forEach((s,i)=>text(s,38,100+(i+.75)*(H-125)/5,50,i?'white':'#ff9759'))}
+c.restore()
+for(let i=0;i<6;i++){c.fillStyle=i===page?'#79e7cc':'#455965';c.fillRect(342+48*i,665,36,12)}
+text('‹',37,689,76,'#79e7cc');text('›',897,689,76,'#79e7cc')
 });display.material.map?.dispose();display.material.map=t;display.material.needsUpdate=true}
 screen()
-let dial=group(body,34,16,-10);cyl(dial,blk,0,.44,0,14,1);cyl(dial,ink,0,1,0,13,.85);
+let dial=group(body,30,16,29);cyl(dial,blk,0,.44,0,14,1);cyl(dial,ink,0,1,0,13,.85);
 for(let i=-12;i<=12;i++){let a=i*.189;let o=flat(dial,mark,Math.sin(a)*16,.09,-Math.cos(a)*16,i%3?.37:.59,i%3?1.25:2.5,.15);o.rotation.z=-a}
-let knob=group(dial);let wheel=cyl(knob,orange,0,6,0,11.7,10);clicks.push(wheel);
+let knob=group(dial);cyl(knob,orange,0,6,0,11.7,10);
 for(let i=0;i<72;i++){let a=i*pi/36;cyl(knob,orange,11.65*Math.sin(a),6,11.65*Math.cos(a),.34,9.4)}
 cyl(knob,orange,0,11,0,11.34,.64);flat(knob,blk,0,11.36,-8.4,.95,4,.2,.46);knob.rotation.y=-.69;
-label(body,'VOL    /    MUTE',34,16.08,9,21,2.7,mark,true)
-for(let [j,s] of ['BACK','PAGE'].entries()){let x=26+j*15;flat(body,blk,x,16.17,20,13.6,10,.52,2.8);let cap=flat(body,ink,x,17.35,20,12.9,9.3,2.55,2.5,.72);clicks.push(cap);label(body,s,x,18.7,20,10,2.9,white,true)}
-function ao(x,z,w,d){let t=tex(256,256,c=>{c.filter='blur(10px)';c.fillStyle='#0007';c.fillRect(28,28,200,200)});decal(body,t,x,16.016,z,w*1.25,d*1.25,true)}ao(-14.5,-2.5,63.4,49);let shadow=tex(512,512,c=>{c.filter='blur(24px)';c.fillStyle='#0009';c.fillRect(80,98,354,319)});decal(scene,shadow,3,-17.6,3,161,161,true);
+
+function ao(x,z,w,d){let t=tex(256,256,c=>{c.filter='blur(10px)';c.fillStyle='#0007';c.fillRect(28,28,200,200)});decal(body,t,x,16.016,z,w*1.25,d*1.25,true)}ao(0,-14,70.4,51.2);let shadow=tex(512,512,c=>{c.filter='blur(24px)';c.fillStyle='#0009';c.fillRect(80,98,354,319)});decal(scene,shadow,3,-17.6,3,161,161,true);
 let angle=-.86,pitch=.49,zoom=1;
 function render(){if(!stage.clientWidth)return;let w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;let d=Math.max(303,351/camera.aspect)/zoom;camera.position.set(d*Math.sin(angle)*Math.cos(pitch),d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch));camera.lookAt(0,0,0);camera.updateProjectionMatrix();r.render(scene,camera)}
 function resize(){if(!stage.clientWidth)return;r.setSize(stage.clientWidth,stage.clientHeight);render()}window.onresize=resize;resize();
@@ -132,12 +133,28 @@ document.querySelectorAll('.dot').forEach((e,i)=>e.onclick=()=>{$('.sel').classL
 let pointers=new Map(),start=null,el=r.domElement;
 function scale(f){zoom=T.MathUtils.clamp(zoom*f,.62,2.5);render()}
 el.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
-el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);start=pointers.size===1?[e.clientX,e.clientY]:null};
+el.style.touchAction='none'
+let touchStart=null
+function faceHit(e){
+ if(opened||pitch<=0)return null
+ let a=el.getBoundingClientRect(),ray=new T.Raycaster
+ ray.setFromCamera({x:2*(e.clientX-a.left)/a.width-1,y:1-2*(e.clientY-a.top)/a.height},camera)
+ return ray.intersectObjects([display,knob],true)[0]
+}
+function flip(step){page=(page+step+6)%6;screen();render()}
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);start=pointers.size===1?[e.clientX,e.clientY]:null;touchStart=start&&faceHit(e)};
 function dist(){let [a,b]=[...pointers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1}
-el.onpointermove=e=>{let a=pointers.get(e.pointerId);if(!a)return;let d=pointers.size>1?dist():0;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(d)return scale(dist()/d);angle-=(e.clientX-a[0])*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-a[1])*.009,-1.5707,1.5707);setActive('#views',-1);render()};
-el.onpointercancel=e=>{pointers.delete(e.pointerId);start=null};
-el.onpointerup=e=>{pointers.delete(e.pointerId);if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5||pitch<0)return;
-let a=el.getBoundingClientRect(),ray=new T.Raycaster;ray.setFromCamera({x:2*(e.clientX-a.left)/a.width-1,y:1-2*(e.clientY-a.top)/a.height},camera);if(opened){let hit=ray.intersectObjects(items.map(a=>a[0]),true)[0];if(hit){let [g,s]=items.find(a=>a[0]===hit.object.parent||a[0]===hit.object.parent.parent);ring.position.set(g.position.x,-7.6,g.position.z);help.innerText=s.split('，')[0];ring.visible=true;render()}return}let i=clicks.indexOf(ray.intersectObjects(clicks)[0]?.object);if(i<0)return;if(i===0){muted=!muted;knob.rotation.y=muted?2.25:-.69}else page=i===1?0:(page+1)%6;screen();render()}
+el.onpointermove=e=>{let a=pointers.get(e.pointerId);if(!a)return;let d=pointers.size>1?dist():0;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(d)return scale(dist()/d);if(touchStart?.object===display)return;angle-=(e.clientX-a[0])*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-a[1])*.009,-1.5707,1.5707);setActive('#views',-1);render()};
+el.onpointercancel=e=>{pointers.delete(e.pointerId);touchStart=start=null};
+el.onpointerup=e=>{pointers.delete(e.pointerId);let hitStart=touchStart;touchStart=null
+if(start&&hitStart?.object===display){
+ let dx=e.clientX-start[0],dy=e.clientY-start[1]
+ if(Math.hypot(dx,dy)<8)flip(hitStart.uv.x<.5?-1:1)
+ else if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy))flip(dx<0?1:-1)
+ return
+}
+if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5||pitch<0)return;
+let a=el.getBoundingClientRect(),ray=new T.Raycaster;ray.setFromCamera({x:2*(e.clientX-a.left)/a.width-1,y:1-2*(e.clientY-a.top)/a.height},camera);if(opened){let hit=ray.intersectObjects(items.map(a=>a[0]),true)[0];if(hit){let [g,s]=items.find(a=>a[0]===hit.object.parent||a[0]===hit.object.parent.parent);ring.position.set(g.position.x,-7.6,g.position.z);help.innerText=s.split('，')[0];ring.visible=true;render()}return}if(hitStart){muted=!muted;knob.rotation.y=muted?2.25:-.69;screen();render()}}
 // 主板和元件为布局占位。
 let pcb=group(),board=group(pcb),items=[],twins=group(pcb),opened=false;
 let green=mat(0x12574e),gold=mat(0xc69b46),tin=mat(0xc3c6c2),chipM=mat(0x222629),silk=solid(0xd6eee1);
@@ -173,7 +190,7 @@ flat(board,ink,34,-6,-23,6.4,6.4,4,1);label(board,'4R7',34,-3.91,-23,5,2,white,t
 for(let x of [14,19,24,29,34]){cyl(board,tin,x,-6.3,-33,1.85,3.5);cyl(board,ink,x,-4.5,-33,1.52,.14)}
 for(let [x,z] of [[-19,-18],[-15,2],[26,-12],[-39,1],[33,3],[-19,8]])for(let j=0;j<5;j++){let a=z+j*1.42;box(board,tin,x,-7.7,a,2,.55,.8);box(board,j%2?ink:gold,x,-7.65,a,1.15,.57,.8)}
 flat(board,tin,-15,-6.9,-25,5,3,2,1);
-flat(board,ink,-14,-6.7,-10,4,19,2.6,.3);for(let i=-4;i<5;i++)box(board,gold,-14,-5.3,-10+i*2,2.4,.57,.61);print('LCD',-14,-21,6);
+flat(board,ink,-15,-6.95,-9,4,11,2,.3);for(let i=0;i<14;i++)box(board,gold,-15,-5.9,-12.25+i*.5,2.4,.25,.28);print('FPC 14P',-15,-16,9)
 
 for(let x of [-29,0]){
 let a=group(twins,x,0,0);
@@ -198,8 +215,8 @@ let ring=mesh(board,new T.RingGeometry(8.2,8.8,64),solid(0xff8033),0,-7.6,0);rin
 let edge=group(pcb,53,0,0);edge.rotation.y=pi/2;
 box(edge,ink,0,1,0,78,21,.58,3)
 ic('U8',26,-4,4,3,5,'ADS1115','U8 · ADS1115，四路单端输入轮询，右侧引出 IN0 至 IN3')
-ic('U9',15,-5,5,4,6,'TCA9555','U9 · TCA9555 低速 IO 扩展，供按键和端口使能等功能使用')
-let env=group(board,-16,-8,26);items.push([env,'J_ENV · PH 2.0 四针接口，候选 I²C / UART 二选一，供电和针序待实物确认']);
+ic('U9',15,-5,5,4,6,'TCA9555','U9 · TCA9555 低速 IO 扩展，供旋钮按压和端口使能等功能使用')
+let env=group(board,-16,-8,26);items.push([env,'J_ENV · PH 2.0 四针接口，板内 I²C，线束针序待核实']);
 let cream=mat(0xffefd4);flat(env,cream,0,.64,0,10,5.5,1.25,.38);for(let t of [-1,1]){box(env,cream,0,3,2.47*t,10,5,.55);box(env,cream,4.7*t,3,0,.6,5,5)}
 for(let i of [-3,-1,1,3])box(env,gold,i,3.2,0,.59,4,.58);print('J_ENV',-16,21.5,9)
 const debug=[['UART',['G','TX','RX','RT','DT']],['I2C',['G','DA','CL']],['SPI',['G','CK','MO','MI','CS']],['GPIO',['G','D1','D2','PW']],['ADC',['G','0','1','2','3']],['PWR',['G','3V3','G','5V']]];
@@ -231,13 +248,13 @@ const parts=[
 ['主控','ESP32-S3-WROOM-1-N8R8',1],['七口 USB 2.0','USB2517',0],['百兆网卡','LAN9500A',6],['网络接口','J0011D21BNL',-3],
 ['整机功耗','INA226',3],['端口限流','TPS2553 × 5',10],['前置 USB-C','TUSB320',5],['3.3 V 降压','型号待定',2],
 ['四路 ADC','ADS1115',7],['扩展 IO','TCA9555',8],['温湿度与气压','AHT20 + BMP280',9],['全尺寸 SD','SDMMC · 1-bit',-6],
-['彩屏','2.8″ IPS · 320 × 240',-2],['面板控制','EC11 · BACK / PAGE',-2],['调试接口','26P · 2.54 mm',-5],['USB-C 供电','5 V / 3 A',-3]]
+['2.8″ 触摸屏','MSP2834 · 320 × 240',-2],['按压旋钮','EC11 · 音量 / 静音',-2],['调试接口','26P · 2.54 mm',-5],['USB-C 供电','5 V / 3 A',-3]]
 function button(parent,html,fn){let b=document.createElement('button');b.innerHTML=html;b.onclick=fn;$(parent).append(b);return b}
 for(let [title,model,index] of parts)button('#parts','<span>'+title+'</span><i>'+(index<0?'↗':index===9?'J_ENV':index===10?'Q1–5':'U'+(index+1))+'</i><strong>'+model+'</strong>',()=>{
 document.querySelectorAll('#mode button')[Number(index>=0)].click()
 if(index<0)document.querySelectorAll('#views button')[-index].click()
 else{let p=index===10?{x:-6,z:16}:items[index][0].position;ring.position.set(p.x,-7.6,p.z);ring.visible=true;render()}
-help.textContent=title+' · '+model;window.scrollTo({top:0,behavior:'smooth'})
+help.textContent=title.includes('触摸屏')?'点屏幕左右两侧或横滑翻页':title+' · '+model;window.scrollTo({top:0,behavior:'smooth'})
 })
 const groups=['电源','USB','SD','屏幕','旋钮','I²C','UART','SPI','GPIO','预留','PSRAM']
 const tones=['#4a5960','#014aab','#08785e','#ad4309','#994285','#664abb','#04677f','#8c5a00','#295b46','#716966','#9c353c']
@@ -245,10 +262,10 @@ const assignments=[
 ['GND','地',0],['3V3','电源',0],['EN','使能',0],
 [4,'SD CLK',2],[5,'SD CMD',2],[6,'SD D0',2],[7,'旋钮 A',4],[15,'外接 TX',6],[16,'外接 RX',6],[17,'外接 SDA',5],[18,'外接 SCL',5],[8,'板内 SDA',5],[19,'USB D−',1],[20,'USB D+',1],
 [3,'启动配置',9],[46,'启动配置',9],[9,'板内 SCL',5],[10,'LCD CS',3],[11,'LCD MOSI',3],[12,'LCD SCK',3],[13,'LCD DC',3],[14,'背光 PWM',3],[21,'旋钮 B',4],[47,'外接 D1',8],[48,'外接 D2',8],[45,'启动配置',9],
-[0,'启动配置',9],[35,'PSRAM',10],[36,'PSRAM',10],[37,'PSRAM',10],[38,'外接 PWM',8],[39,'SPI SCK',7],[40,'SPI MOSI',7],[41,'SPI MISO',7],[42,'SPI CS',7],[44,'日志 RX',9],[43,'日志 TX',9],[2,'环境 RX*',6],[1,'环境 TX*',6],['GND','地',0],['GND','EPAD',0]]
+[0,'启动配置',9],[35,'PSRAM',10],[36,'PSRAM',10],[37,'PSRAM',10],[38,'外接 PWM',8],[39,'SPI SCK',7],[40,'SPI MOSI',7],[41,'SPI MISO',7],[42,'SPI CS',7],[44,'日志 RX',9],[43,'日志 TX',9],[2,'触摸 SCL',5],[1,'触摸 SDA',5],['GND','地',0],['GND','EPAD',0]]
 const padButtons=assignments.map(([gpio,desc,group],i)=>{
 let n=i+1,id=typeof gpio==='number'?'IO'+gpio:gpio
-let title='焊盘 '+n+'　·　'+id.replace(/^IO/,'GPIO')+'　·　'+desc.replace('*','（备选 UART）')
+let title='焊盘 '+n+'　·　'+id.replace(/^IO/,'GPIO')+'　·　'+desc
 let b=button(n<15?'#left':n<27?'#bottom':n<41?'#right':'#can','<span>'+desc+'</span><code>'+id+'</code><em>'+n+'</em>',()=>{
 document.querySelectorAll('.pick').forEach(e=>e.classList.remove('pick'));b.classList.add('pick');$('#detail').textContent=title
 })
@@ -258,10 +275,10 @@ for(let n=40;n>=27;n--)$('#right').append(padButtons[n-1])
 ;['全部',...groups].forEach((label,index)=>button('.chips',label,()=>{
 setActive('.chips',index);let hit=[]
 padButtons.forEach((el,i)=>{let ok=!index||assignments[i][2]===index-1;el.classList.toggle('dim',!ok);el.classList.remove('pick');if(ok)hit.push(el.querySelector('code').textContent+' '+assignments[i][1])})
-$('#detail').textContent=index?hit.join('　·　'):'41 个焊盘　/　25 路初排 + 2 路备选　/　点击引脚查看分配'
+$('#detail').textContent=index?hit.join('　·　'):'41 个焊盘　/　27 路初排　/　点击引脚查看分配'
 }))
 $('.chips button').click()
-for(let [n,s] of [['P00–02','BACK / PAGE / 旋钮按压'],['P03','屏幕复位'],['P04–05','RTS / DTR'],['P06–07','调试电源使能'],['P10–14','USB 供电许可'],['P15','SD 卡检测（可选）']])$('#expander').insertAdjacentHTML('beforeend','<span><code>'+n+'</code>　'+s+'</span>')
+for(let [n,s] of [['P00–01','预留'],['P02','旋钮按压'],['P03','屏幕复位'],['P04–05','RTS / DTR'],['P06–07','调试电源使能'],['P10–14','USB 供电许可'],['P15','SD 卡检测（可选）'],['P16–17','触摸复位 / 中断（可选）']])$('#expander').insertAdjacentHTML('beforeend','<span><code>'+n+'</code>　'+s+'</span>')
 function route(){let pins=location.hash==='#gpio';$('#pins').hidden=!pins;$('#overview').hidden=pins;document.querySelectorAll('header a').forEach((a,i)=>{a.classList.toggle('now',i===Number(pins));a.setAttribute('aria-current',i===Number(pins)?'page':'false')});window.scrollTo(0,0);if(!pins)resize()}
 window.onhashchange=route;route()
 
