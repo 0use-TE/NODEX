@@ -2,7 +2,7 @@
 
 带百兆网口、调试排针和环境监测的桌面 USB 2.0 拓展坞。当前已确定功能范围和单主板结构目标，处于原理图设计前的器件选型阶段。
 
-**[在线预览](https://0use.net/NODEX/)**　·　[S3 引脚图](https://0use.net/NODEX/#gpio)　·　[离线网页](model/NODE-X.html)　·　[硬件方案与 GPIO 初排](hardware/PCB.md)　·　[元件清单 CSV](hardware/BOM.csv)
+**[在线预览](https://0use.net/NODEX/)**　·　[S3 引脚图](https://0use.net/NODEX/#gpio)　·　[离线网页](model/NODE-X.html)　·　[硬件方案与 GPIO 初排](hardware/PCB.md)　·　[元件清单 CSV](hardware/BOM.csv) · [机械尺寸](hardware/Dimensions.md) · [接口线序](hardware/Pinout.md) · [资料索引](hardware/datasheets/README.md)
 
 ![NODE X 整机](preview/NODE-X.png)
 
@@ -15,7 +15,7 @@
 | 区域 | V1.0 设计 |
 |---|---|
 | [前面板](preview/Front.png) | 两组双层 USB-A 和一个 USB-C，编号 A1–A4、C1 |
-| [后面板](preview/Rear.png) | Host 连接电脑，LAN 为百兆 RJ45，5V IN 为独立供电输入（5 V / 3 A） |
+| [后面板](preview/Rear.png) | Host 连接电脑，LAN 为 HR915340A 百兆 RJ45，5V IN 为独立供电输入（5 V / 3 A） |
 | [左侧](preview/SD.png) | 散热孔与自弹式 TF（microSD）卡槽。通过 ESP32-S3 分时提供电脑读卡和本地存储 |
 | [右侧](preview/Debug.png) | 26 针分组排母，提供 UART、I²C、SPI、GPIO、PWM、四路 ADC 和调试电源 |
 | 顶盖 | 上方居中 MSP2834 2.8 寸电容触摸屏，右下角按压式 EC11 旋钮 |
@@ -25,7 +25,7 @@
 ## 如何使用硬件资料
 
 - hardware/PCB.md 记录总线分配、27 个主控 GPIO 候选、IO 扩展、电源预算和投板前检查项。引脚分配仍可按布线调整。
-- hardware/BOM.csv 按一台整机统计 29 个元件或功能组。参考标识对应当前模型，正式 EDA 位号需重新核对。已购指用户已下单，已选指型号已确定，初选和候选仍需验证，待选项需拆分到具体订货号。不能按此表直接批量采购。
+- hardware/BOM.csv 共 56 行，分别列出单台及两台样板的设计用量，不含备损。预算项只用于备料估算，按组或按路统计的项目仍需拆分。已选表示确定选型，不代表已采购。位号、数量和封装最终以 EDA 导出结果为准。
 - 3D 网页用于外观和器件占位评审。主板电源、保护、线束和阻容尚未全部建模。当前没有嘉立创 EDA 原理图、布线、生产文件、固件或可打印外壳文件。
 
 ## 下一步
